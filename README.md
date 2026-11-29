@@ -15,10 +15,137 @@ Q(next) = T ⊕ Q   (Q(next) = Q if T = 0, Q(next) = Q' if T = 1)
 <img width="625" height="50" alt="image" src="https://github.com/user-attachments/assets/65034a51-5642-46ac-940a-f7ee975cea9c" />
 
 ## Design / RTL Program
+     
+     module dff (
+    
+    input wire clk,
+    
+    input wire rst,
+    
+    input wire D,
+    
+    output reg Q
+    
+    );
 
+    always @(posedge clk or posedge rst) begin
+    
+    if (rst)
+    
+        Q <= 1'b0;
+    
+    else
+    
+        Q <= D;
+    
+    end
+
+    endmodule
+
+
+    module tff (
+    
+    input wire clk,
+    
+    input wire rst,
+    
+    input wire T,
+    
+    output reg Q  
+    
+    );
+
+    
+    always @(posedge clk or posedge rst) begin
+    
+    if (rst)
+    
+        Q <= 1'b0;
+   
+    else  if (T)
+    
+        Q <= ~Q;
+    
+    else
+       
+        Q <= Q;
+
+    end
+
+    endmodule
 ## Testbench Program
 
+    module tb5;
 
+    reg clk, rst, D, T;
+    
+    wire Qd, Qt;
+
+    dff dff_uut (
+    
+    .clk(clk),
+    
+    .rst(rst),
+    
+    .D(D),
+    
+    .Q(Qd)
+    
+    );
+
+    tff tff_uut (
+    
+    .clk(clk),
+    
+    .rst(rst),
+    
+    .T(T),
+    
+    .Q(Qt)
+    
+    );
+
+    initial clk = 0;
+    
+    always #5 clk = ~clk;
+
+    initial begin
+    
+    $dumpfile("dff_tff.vcd");
+    
+    $dumpvars(0, tb5);
+
+    
+    $monitor("Time=%0t rst=%b clk=%b | D=%b Qd=%b | T=%b Qt=%b",
+    
+    $time, rst, clk, D, Qd, T, Qt);
+
+    rst = 1; D = 0; T = 0;
+   
+    #7 rst = 0;
+
+    @(negedge clk); D = 1; T = 1;
+    
+    @(negedge clk); D = 0; T = 1;
+    
+    @(negedge clk); D = 1; T = 0;
+    
+    @(negedge clk); D = 0; T = 0;
+    
+    @(negedge clk); D = 1; T = 1;
+    
+    @(negedge clk); D = 1; T = 1;
+
+
+    @(negedge clk); rst = 1;
+   
+    @(negedge clk); rst = 0; D = 1; T = 1;
+
+    #20 $finish;
+    
+    end
+
+    endmodule
 
 ## Truth Table
 
@@ -78,6 +205,10 @@ Q(next) = T ⊕ Q   (T Flip-Flop)
 The design was compiled and simulated using Synopsys VCS, and the functionality was verified using DVE waveform analysis, matching the expected truth table.
 
 **## Output**
+<img width="1920" height="1080" alt="Screenshot (51)" src="https://github.com/user-attachments/assets/de8a3ec0-6f09-4e0f-83a9-86b433146f85" />
+
+
+<img width="1920" height="1080" alt="Screenshot (52)" src="https://github.com/user-attachments/assets/fbc5500b-72a3-4b09-b476-a80028ca0a03" />
 
 
 ## Viva-Voce Questions

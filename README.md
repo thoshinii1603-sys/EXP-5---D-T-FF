@@ -15,138 +15,92 @@ Q(next) = T ⊕ Q   (Q(next) = Q if T = 0, Q(next) = Q' if T = 1)
 <img width="625" height="50" alt="image" src="https://github.com/user-attachments/assets/65034a51-5642-46ac-940a-f7ee975cea9c" />
 
 ## Design / RTL Program
-     
-     module dff (
-    
+```
+module dff (
     input wire clk,
-    
     input wire rst,
-    
     input wire D,
-    
     output reg Q
-    
-    );
+);
 
-    always @(posedge clk or posedge rst) begin
-    
+always @(posedge clk or posedge rst) begin
     if (rst)
-    
         Q <= 1'b0;
-    
     else
-    
         Q <= D;
-    
-    end
+end
 
-    endmodule
+endmodule
 
 
-    module tff (
-    
+module tff (
     input wire clk,
-    
     input wire rst,
-    
     input wire T,
-    
-    output reg Q  
-    
-    );
+    output reg Q
+);
 
-    
-    always @(posedge clk or posedge rst) begin
-    
+always @(posedge clk or posedge rst) begin
     if (rst)
-    
         Q <= 1'b0;
-   
-    else  if (T)
-    
+    else if (T)
         Q <= ~Q;
-    
     else
-       
         Q <= Q;
+end
 
-    end
-
-    endmodule
+endmodule
+```
+  
 ## Testbench Program
+```
+module tb5;
 
-    module tb5;
+reg clk, rst, D, T;
+wire Qd, Qt;
 
-    reg clk, rst, D, T;
-    
-    wire Qd, Qt;
-
-    dff dff_uut (
-    
+dff dff_uut (
     .clk(clk),
-    
     .rst(rst),
-    
     .D(D),
-    
     .Q(Qd)
-    
-    );
+);
 
-    tff tff_uut (
-    
+tff tff_uut (
     .clk(clk),
-    
     .rst(rst),
-    
     .T(T),
-    
     .Q(Qt)
-    
-    );
+);
 
-    initial clk = 0;
-    
-    always #5 clk = ~clk;
+initial clk = 0;
+always #5 clk = ~clk;
 
-    initial begin
-    
+initial begin
     $dumpfile("dff_tff.vcd");
-    
     $dumpvars(0, tb5);
 
-    
     $monitor("Time=%0t rst=%b clk=%b | D=%b Qd=%b | T=%b Qt=%b",
-    
     $time, rst, clk, D, Qd, T, Qt);
 
     rst = 1; D = 0; T = 0;
-   
     #7 rst = 0;
 
     @(negedge clk); D = 1; T = 1;
-    
     @(negedge clk); D = 0; T = 1;
-    
     @(negedge clk); D = 1; T = 0;
-    
     @(negedge clk); D = 0; T = 0;
-    
     @(negedge clk); D = 1; T = 1;
-    
     @(negedge clk); D = 1; T = 1;
-
 
     @(negedge clk); rst = 1;
-   
     @(negedge clk); rst = 0; D = 1; T = 1;
 
     #20 $finish;
-    
-    end
+end
 
-    endmodule
-
+endmodule
+```
 ## Truth Table
 
 <img width="349" height="264" alt="image" src="https://github.com/user-attachments/assets/d05e6f9d-ff68-466e-9eb8-52e22fa1b961" />
